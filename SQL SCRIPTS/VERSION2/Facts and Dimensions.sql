@@ -73,6 +73,10 @@ ON gold.Fact_Malaria
 	DateKey
 );
 
+--Non clustered Index for Faster Aggregations
+CREATE NONCLUSTERED INDEX IX_aggregations_Fact_Malaria
+ON gold.Fact_Malaria ([BatchID])  INCLUDE (ConfirmedCases, TreatedCases, PregnantCases, TotalCases);
+
 
 -----Fact Population
 CREATE TABLE Fact_Population(
