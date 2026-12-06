@@ -1,6 +1,3 @@
-<p align="center">
-  <img src="./docs/assets/malaria-banner.svg" alt="Malaria Data Warehouse - public health data engineering" width="100%" />
-</p>
 
 <p align="center">
   <a href="https://github.com/bashirssimbwa/malaria_DataWareHouse"><img src="https://img.shields.io/badge/Project-Portfolio%20Engineering%20Case%20Study-163e5c?style=for-the-badge" alt="Portfolio engineering case study" /></a>
