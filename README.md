@@ -15,7 +15,7 @@
   <a href="#roadmap"><img src="https://img.shields.io/badge/Explore-Roadmap-0f766e?style=flat-square" alt="Roadmap" /></a>
 </p>
 
-                                                      # Malaria Data Warehouse | 2020-2024
+# Malaria Data Warehouse | 2020-2024
 
 An **on-premise ELT and dimensional-warehouse engineering case study** for preparing monthly DHIS2-exported malaria records for downstream public-health analytics and Machine Learning. The project combines Python-based file ingestion, SQL Server landing and transformation layers, stored-procedure orchestration, dimensional modelling, data-quality reconciliation, execution logging, email notifications and SSAS(SQL Server Analytical Services) for analytical serving.
 
