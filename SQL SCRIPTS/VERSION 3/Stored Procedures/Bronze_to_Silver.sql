@@ -7,11 +7,11 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 ALTER PROCEDURE [dbo].[SP_ELT_stage1_bronze_to_silver_staging]
+--Input paramaters expected from the Master procedure/caller/parent SP
  @SourceTableName    NVARCHAR(100),
  @ReportingYear      INT,
- @BatchID            UNIQUEIDENTIFIER,
- @RowsWritten        INT = 0 OUTPUT,
- @StartTime          DATETIME2(3) = NULL OUTPUT
+ @BatchID            UNIQUEIDENTIFIER
+
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -22,20 +22,13 @@ BEGIN
  DECLARE @Sql NVARCHAR(MAX);
  DECLARE @cross_apply_values NVARCHAR(MAX);
  DECLARE @RowsRead   INT;
- DECLARE @SumSourceCases INT;
- DECLARE @SumTargetCases INT;
-
-
-
- SET @StartTime = ISNULL(@StartTime, SYSDATETIME());
- SET @RowsWritten = 0;
+ DECLARE @Rowswritten INT;
 
 
  -- Logging the start state 
 
-
 INSERT INTO audit.bronze_to_silver(BatchID, TaskName, TargetTable, [Status], StartTime)
-VALUES (@BatchID, 'Bronze_To_Silver', 'stage.Malaria_Permanent', 'RUNNING', @StartTime);
+VALUES (@BatchID, 'Bronze_To_Silver', 'stage.Malaria_Permanent', 'RUNNING', GETDATE());
 
 --  Transactional Work
 
