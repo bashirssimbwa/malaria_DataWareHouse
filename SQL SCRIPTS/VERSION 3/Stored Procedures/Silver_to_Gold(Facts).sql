@@ -148,7 +148,7 @@ BEGIN
                     AND (@SumSourcePregnancyCases = @SumTargetPregnancyCases)
 
                BEGIN 
-                -- Commit everything incase  of  zero engine syntax alerts triggered/detected
+                -- Commit everything incase  of  zero syntax alerts triggered/detected
                             COMMIT TRANSACTION;
                      -- Audit SUCCESS (after a successful Commmit)
                        UPDATE  audit.silver_to_gold_facts
