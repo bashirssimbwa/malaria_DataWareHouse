@@ -1,0 +1,181 @@
+USE [MLanding1]
+GO
+/****** Object:  StoredProcedure [dbo].[SP_ETL_Stage3_Silver_To_Gold_Fact]    Script Date: 2026/11/13 14:52:12 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+ALTER PROCEDURE [dbo].[SP_ETL_Stage3_Silver_To_Gold_Fact]
+     @BatchID UNIQUEIDENTIFIER,
+     @RowsWritten INT OUTPUT
+
+AS
+BEGIN
+            SET NOCOUNT ON;
+    
+            DECLARE @SumSourceCases BIGINT = 0, 
+                    @SumSourceTreatedCases BIGINT = 0,
+                    @SumSourcePregnancyCases BIGINT = 0,
+                    @SumSourceConfirmedCases BIGINT = 0,
+                    @SumTargetCases BIGINT = 0,
+                    @SumTargetTreatedCases BIGINT = 0,
+                    @SumTargetConfirmedCases BIGINT = 0,
+                    @SumTargetPregnancyCases BIGINT = 0;
+            DECLARE @StartTime DATETIME = GETDATE(); --Variable to capture starting time of the run
+            DECLARE @BatchIDStr VARCHAR(50) = CAST(@BatchID AS VARCHAR(50));
+
+     --Auditing  the start time and status of the run into the log table
+     INSERT INTO audit.silver_to_gold_facts (BatchID, TaskName, SourceTable, TargetTable, Rowswritten, StartTime, [status] )
+                  VALUES (@BatchID, 'Silver_To_Gold(Facts)', 'Stage_Malaria_Permanent', 'Fact_Malaria', 0, @StartTime, 'RUNNING');
+              --Idempotency check
+              IF EXISTS(
+                        SELECT 1 FROM gold.Fact_Malaria f
+                        JOIN gold.DimGeography geo ON f.GeographyKey = geo.GeographyKey
+                        JOIN gold.DimDate d ON f.DateKey = d.DateKey        
+                        WHERE EXISTS(
+                            SELECT 1
+                            FROM stage.Stg_Malaria_Permanent stg
+                            WHERE @BatchID = BatchID 
+                            AND stg.FacilityID = geo.Source_FacilityID
+                            AND stg.Year = d.Year
+                            AND stg.Month = d.Month
+                            AND (stg.Year * 10000 + stg.Month * 100 + 1 ) = d.DateKey 
+                        )
+            
+                    )
+                    BEGIN 
+                         SET @RowsWritten = 0;
+                        -- Logging  a Duplicate Error Message
+                        UPDATE audit.silver_to_gold_facts
+                        SET TaskName = 'Duplicate_Batch_Check',     
+                         Rowswritten =     0,
+                          EndTime =      GETDATE(),
+                          ErrorMessage =      'Duplicates detected',
+                          [status] =     'FAILED'
+                         WHERE BatchID = @BatchID
+                         AND TaskName = 'Silver_To_Gold(Facts)' 
+                         AND [status] = 'RUNNING';
+
+                        RAISERROR('Duplicate records detected for BatchID %s. Batch Load aborted.', 
+                              16, 1, @BatchIDStr);
+                     RETURN;
+                 END
+
+            
+            BEGIN TRANSACTION;
+            BEGIN TRY
+
+                -- 1. Data Ingestion into the Fact Table
+
+                INSERT INTO gold.Fact_Malaria (
+                    BatchID, 
+                    GeographyKey,
+                    DateKey, 
+                    GenderKey, 
+                    AgeKey, 
+                    ConfirmedCases,
+                    TreatedCases, 
+                    PregnantCases, 
+                    TotalCases,
+                    LoadDate
+                )
+                SELECT
+           	        @BatchID,
+			        geo.GeographyKey,
+			        d.DateKey,
+			        gen.GenderKey,
+			        age.AgeKey,
+			        stg.ConfirmedCases,
+			        stg.TreatedCases,
+			        stg.PregnancyCases,
+			        stg.TotalCasesRecorded,
+			        GETDATE()
+		        FROM stage.Stg_Malaria_Permanent stg
+		              JOIN gold.DimGeography geo
+				            ON geo.Source_FacilityID = stg.FacilityID
+				            AND geo.IsCurrent = 1
+		              JOIN gold.DimDate d
+				            ON d.DateKey = (stg.Year * 10000 + stg.Month * 100 + 1 )
+	                  JOIN gold.DimAgeGroup age
+				            ON age.AgeGroup = stg.AgeGroup
+		              JOIN gold.DimGender gen
+				            ON gen.Gender = stg.Gender
+			    WHERE 
+                        @BatchID = BatchID
+                        AND stg.Region <> stg.District
+                        ;
+                SET @RowsWritten = @@ROWCOUNT;
+  
+                -- 2. Running a  Balancing Check (QA Reconciliation), for Source Cases and Targetcases
+        
+                --Summing/Aggregating  Measures in the staging table
+                SELECT @SumSourceCases = ISNULL(SUM(stg.TotalCasesRecorded), 0), 
+                       @SumSourceTreatedCases = ISNULL(SUM(stg.TreatedCases), 0),
+                       @SumSourcePregnancyCases = ISNULL(SUM(stg.PregnancyCases), 0),
+                       @SumSourceConfirmedCases = ISNULL(SUM(stg.ConfirmedCases), 0)
+                FROM stage.Stg_Malaria_Permanent stg
+                        JOIN gold.DimGeography geo
+				                ON geo.Source_FacilityID = stg.FacilityID
+				                AND geo.IsCurrent = 1
+		                 JOIN gold.DimDate d
+				                ON d.DateKey = (stg.Year * 10000 + stg.Month * 100 + 1 )
+	                      JOIN gold.DimAgeGroup age
+				                ON age.AgeGroup = stg.AgeGroup
+		                  JOIN gold.DimGender gen
+				                ON gen.Gender = stg.Gender
+                        WHERE BatchID = @BatchID
+                        AND stg.Region <> stg.District
+
+            --Summing/Aggregating  Measures  recorded in the FactTable
+            SELECT @SumTargetCases = ISNULL(SUM(TotalCases), 0),
+                   @SumTargetTreatedCases = ISNULL(SUM(TreatedCases),0),
+                   @SumTargetConfirmedCases = ISNULL(SUM(ConfirmedCases),0),
+                   @SumTargetPregnancyCases = ISNULL(SUM(PregnantCases), 0)
+            FROM gold.Fact_Malaria 
+            WHERE BatchID = @BatchID;
+
+                -- Comparing Source Cases and Target Cases  Before Commit
+                IF (@SumSourceCases = @SumTargetCases) 
+                    AND (@SumSourceTreatedCases = @SumTargetTreatedCases)
+                    AND (@SumSourceConfirmedCases = @SumTargetConfirmedCases)
+                    AND (@SumSourcePregnancyCases = @SumTargetPregnancyCases)
+
+               BEGIN 
+                -- Commit everything incase  if zero engine syntax alerts triggered
+                            COMMIT TRANSACTION;
+                     -- Audit SUCCESS (after a successful Commmit)
+                       UPDATE  audit.silver_to_gold_facts
+                               SET [status] = 'SUCCESS',
+                                   EndTime = GETDATE(),
+                                   Rowswritten = @RowsWritten
+                              WHERE BatchID = @BatchID
+                               AND TaskName = 'Silver_To_Gold(Facts)'
+                               AND [status]= 'RUNNING';
+                END 
+                   ELSE 
+                       BEGIN 
+
+                             RAISERROR('Reconciliation failed: Source data aggregates  do not match fact table inserts.', 16, 1);
+                       END
+              
+    END TRY
+
+        BEGIN CATCH
+                    IF @@TRANCOUNT <> 0
+                    ROLLBACK TRANSACTION;
+                    SET @RowsWritten = 0;
+                    UPDATE audit.silver_to_gold_facts
+                    SET [status] = 'FAILED',
+                       TaskName = 'Silver_To_Gold(Facts)',
+                       SourceTable = 'Stage_Malaria_Permanent',
+                       TargetTable = 'Fact_Malaria',
+                       Rowswritten = @RowsWritten,
+                       EndTime     = GETDATE(),
+                       ErrorMessage = ERROR_MESSAGE()
+                    WHERE BatchID  = @BatchID
+                    AND TaskName = 'Silver_To_Gold(Facts)'
+                    AND [status] = 'RUNNING';
+
+            THROW;
+      END CATCH;         
+END;

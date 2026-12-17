@@ -4,9 +4,29 @@
 **/.vs/
 *.user
 *.suo
+*.layout
+*.User.settings
 
 # Specific SSAS folders
 SQL SCRIPTS/VERSION2/Malaria_SSAS_project/bin/
 SQL SCRIPTS/VERSION2/Malaria_SSAS_project/obj/
 SQL SCRIPTS/VERSION2/Malaria_SSAS_project/**/bin/
 SQL SCRIPTS/VERSION2/Malaria_SSAS_project/**/obj/
+
+
+# Python & Jupyter
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+Untitled.ipynb
+
+
+# Environment & Secrets
+.env
+
+
+# Logs
+logs/
+*.log
+*logs*
+
