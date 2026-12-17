@@ -5,7 +5,7 @@
 *.user
 *.suo
 *.layout
-*.User.settings
+*_User.settings
 
 # Specific SSAS folders
 SQL SCRIPTS/VERSION2/Malaria_SSAS_project/bin/
@@ -24,9 +24,15 @@ Untitled.ipynb
 # Environment & Secrets
 .env
 
+# Others
+~$*
+*.tmp
+
+
 
 # Logs
 logs/
 *.log
 *logs*
+Logresults
 
