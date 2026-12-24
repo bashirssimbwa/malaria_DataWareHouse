@@ -1,0 +1,15 @@
+[sqlfluff]
+dialect = tsql
+templater = raw
+rules = core
+exclude_rules = CP02
+max_line_length = 120
+
+[sqlfluff:indentation]
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.identifiers]
+capitalisation_policy = consistent
