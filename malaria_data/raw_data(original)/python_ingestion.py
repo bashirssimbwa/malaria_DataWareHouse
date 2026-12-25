@@ -34,7 +34,7 @@ import urllib
 
 # %%
 # Fix directory mappings to clear out mixed formatting slashes
-base_path = r"D:\Data Analyst\MALARIA ANALYTICS\FULL PROJECT\Malaria data\Raw data(Original Data)\Raw data\MalariaRaw Files"
+base_path = r"D:\Data Analyst\MALARIA ANALYTICS\FULL PROJECT\malaria_data\raw_data(original)\raw_data\malaria_raw_files"
 os.chdir(base_path)
 print(f"Current Execution Directory: {os.getcwd()}")
 
