@@ -1,21 +1,12 @@
 
 <p align="center">
-  <a href="https://github.com/bashirssimbwa/malaria_DataWareHouse"><img src="https://img.shields.io/badge/Project-Portfolio%20Engineering%20Case%20Study-163e5c?style=for-the-badge" alt="Portfolio engineering case study" /></a>
-  <img src="https://img.shields.io/badge/Platform-On--premise-475569?style=for-the-badge" alt="On-premise" />
   <img src="https://img.shields.io/badge/SQL%20Server-T--SQL-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" />
   <img src="https://img.shields.io/badge/Ingestion-Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/Orchestration-SQL%20Server%20Agent-2563eb?style=for-the-badge" alt="SQL Server Agent" />
   <img src="https://img.shields.io/badge/Analytics-Power%20BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=111827" alt="Power BI" />
 </p>
 
-<p align="center">
-  <a href="#architecture"><img src="https://img.shields.io/badge/Explore-Architecture-0f766e?style=flat-square" alt="Architecture" /></a>
-  <a href="#data-model"><img src="https://img.shields.io/badge/Explore-Data%20Model-0f766e?style=flat-square" alt="Data model" /></a>
-  <a href="#pipeline-reliability"><img src="https://img.shields.io/badge/Explore-Reliability-0f766e?style=flat-square" alt="Reliability" /></a>
-  <a href="#roadmap"><img src="https://img.shields.io/badge/Explore-Roadmap-0f766e?style=flat-square" alt="Roadmap" /></a>
-</p>
-
-# Malaria Data Warehouse 
+## Malaria Data Warehouse 
 
 An **on-premise ELT and dimensional-warehouse engineering case study** for preparing monthly DHIS2-exported malaria records for downstream public-health analytics and Machine Learning. The project combines Python-based file ingestion, SQL Server landing and transformation layers, stored-procedure orchestration, dimensional modelling, data-quality reconciliation, execution logging, email notifications and SSAS(SQL Server Analytical Services) for analytical serving.
 

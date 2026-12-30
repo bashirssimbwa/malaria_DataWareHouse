@@ -1,0 +1,69 @@
+USE MLanding1;
+
+CREATE TABLE PipelineExecutionLogs(
+		LogID INT IDENTITY(1,1) PRIMARY KEY,
+		BatchID UNIQUEIDENTIFIER NOT NULL,
+		TaskName VARCHAR(100) NOT NULL,
+		TargetTable VARCHAR(100) NOT NULL,
+		Status VARCHAR(20) NOT NULL,
+		RowsRead INT DEFAULT 0,
+		RowsWritten INT DEFAULT 0,
+		StartTime DATETIME DEFAULT GETDATE(),
+		EndTime DATETIME NULL,
+		ErrorMessage NVARCHAR(MAX) NULL
+
+);
+
+
+--Bronze To Silver 
+
+CREATE TABLE audit.bronze_to_silver(
+	LogID INT IDENTITY(1,1) PRIMARY KEY, 
+	BatchID UNIQUEIDENTIFIER NOT NULL,
+	TasKName VARCHAR(100) NOT NULL, 
+	TargetTable VARCHAR(100) NOT NULL,
+	[Status] VARCHAR(20) NOT NULL,
+	RowsRead INT DEFAULT 0,
+	RowsWritten INT DEFAULT 0,
+	StartTime DATETIME  DEFAULT GETDATE(),
+	EndTime DATETIME NULL,
+	ErrorMessage NVARCHAR(MAX)
+);
+
+GO
+
+
+--Silver To Gold(Facts)
+
+CREATE TABLE audit.silver_to_gold_facts(
+	LogID INT IDENTITY(1,1) PRIMARY KEY,
+	BatchID UNIQUEIDENTIFIER NOT NULL,
+	Satus VARCHAR(20),
+	TaskName VARCHAR(100) NOT NULL,
+	SourceTable VARCHAR(50) NOT NULL,
+	TargetTable VARCHAR(50) NOT NULL,
+	Rowswritten INT DEFAULT 0,
+	StartTime DATETIME DEFAULT GETDATE(),
+	EndTime DATETIME NULL,
+	ErrorMessage NVARCHAR(MAX)
+);
+
+GO
+
+
+
+--Silver to Gold (Dimesions)
+
+CREATE TABLE audit.silver_to_gold_dimensions(
+        LogID INT IDENTITY(1,1) PRIMARY KEY,
+		BatchID UNIQUEIDENTIFIER NOT NULL,
+		[status] VARCHAR(20),
+		TaskName VARCHAR(100) NOT NULL,
+		SourceTable VARCHAR(100) NOT NULL,
+		TargetTable VARCHAR(50) NOT NULL,
+		StartTime DATETIME DEFAULT GETDATE(),
+		EndTime DATETIME NULL,
+		ErrorMessage NVARCHAR(MAX)
+);
+
+
