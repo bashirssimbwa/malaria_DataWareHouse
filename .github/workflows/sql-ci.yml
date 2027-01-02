@@ -37,4 +37,4 @@ jobs:
       - name: Lint stored procedures
         run: |
           sqlfluff lint \
-            sql_files/version3/stored_procedures/
+            sql/stored_procedures/
